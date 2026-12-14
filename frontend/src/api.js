@@ -22,3 +22,15 @@ export const createBooking = (booking) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(booking),
   });
+
+export const suggestSlots = (roomId, params) => {
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (Array.isArray(value)) {
+      value.forEach(v => searchParams.append(key, v));
+    } else if (value !== undefined && value !== null && value !== "") {
+      searchParams.set(key, value);
+    }
+  });
+  return request(`/rooms/${roomId}/suggest?${searchParams.toString()}`);
+};

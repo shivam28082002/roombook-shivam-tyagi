@@ -55,3 +55,34 @@ class BookingOut(BaseModel):
     attendees: list[UserOut]
     start: datetime
     end: datetime
+
+
+class SuggestIn(BaseModel):
+    date: str  # YYYY-MM-DD
+    duration_min: int = Field(gt=0, le=480)
+    creator_id: int
+    attendee_ids: list[int] = Field(default_factory=list)
+
+    @field_validator("date")
+    @classmethod
+    def validate_date(cls, value: str) -> str:
+        from datetime import date
+        try:
+            date.fromisoformat(value)
+        except ValueError:
+            raise ValueError("date must be in YYYY-MM-DD format")
+        return value
+
+
+class SlotOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    start: datetime
+    end: datetime
+
+
+class SuggestOut(BaseModel):
+    room_id: int
+    room_name: str
+    date: str
+    slots: list[SlotOut]
