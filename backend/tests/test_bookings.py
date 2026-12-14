@@ -86,18 +86,20 @@ def test_unknown_attendee(client):
 
 def test_back_to_back_booking_allowed(client):
     """Back-to-back bookings should be allowed (end == start is not overlap)."""
+    # Room 3 has "Standup sync" 11:45-12:15 and "Retro" 17:30-18:30 on 2026-12-07
+    # Book 12:15-12:45 (back-to-back after Standup sync)
     res = client.post(
         "/bookings",
         json={
-            "room_id": 1,
+            "room_id": 3,
             "creator_id": 2,
             "title": "Follow-up",
             "attendee_ids": [2],
-            "start": "2026-12-07T11:30:00",
-            "end": "2026-12-07T12:00:00",
+            "start": "2026-12-07T12:15:00",
+            "end": "2026-12-07T12:45:00",
         },
     )
     assert res.status_code == 201
     body = res.json()
     assert body["title"] == "Follow-up"
-    assert body["room"]["name"] == "Focus Room"
+    assert body["room"]["name"] == "Huddle"
